@@ -13,10 +13,21 @@ package org.elasticsearch.rest;
 
 public class ServerlessApiProtections {
 
+    private static final int DEFAULT_LEVEL = 5;
+    private static final int MIN_LEVEL = 0;
+    private static final int MAX_LEVEL = 10;
+
     private volatile boolean enabled;
+    private volatile int level;
 
     public ServerlessApiProtections(boolean enabled) {
+        this(enabled, DEFAULT_LEVEL);
+    }
+
+    public ServerlessApiProtections(boolean enabled, int level) {
+        validateLevel(level);
         this.enabled = enabled;
+        this.level = level;
     }
 
     public boolean isEnabled() {
@@ -24,6 +35,24 @@ public class ServerlessApiProtections {
     }
 
     public void setEnabled(boolean enabled) {
+        if (level > 6) {
+            throw new IllegalStateException("Cannot enable or disable API protections when level is above 6. Current level: " + level);
+        }
         this.enabled = enabled;
+    }
+
+    public int getLevel() {
+        return level;
+    }
+
+    public void setLevel(int level) {
+        validateLevel(level);
+        this.level = level;
+    }
+
+    private void validateLevel(int level) {
+        if (level < MIN_LEVEL || level > MAX_LEVEL) {
+            throw new IllegalArgumentException("Level must be between " + MIN_LEVEL + " and " + MAX_LEVEL + ", got: " + level);
+        }
     }
 }
